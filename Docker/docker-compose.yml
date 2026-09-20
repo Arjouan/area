@@ -1,0 +1,68 @@
+services:
+  server:
+    build:
+      context: ../Backend
+      dockerfile: ../Docker/Dockerfile.backend
+    ports:
+      - "8080:8080"
+    environment:
+      - PYTHONPATH=/app
+      - DATABASE_URL=postgresql://area:area@db:5432/area
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    networks:
+      - app-network
+    depends_on:
+      db:
+        condition: service_healthy
+
+  client_web:
+    build:
+      context: ../
+      dockerfile: Docker/Dockerfile.frontend
+    ports:
+      - "8081:80"
+    depends_on:
+      - server
+      - client_mobile
+    volumes:
+      - common-volume:/shared/:ro
+    networks:
+      - app-network
+
+  client_mobile:
+    build:
+      context: ../Android/
+      dockerfile: ../Docker/Dockerfile.android
+    volumes:
+      - common-volume:/shared/
+    networks:
+      - app-network
+    command: bash -c "mv /app-debug.apk /shared/client.apk"
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      - POSTGRES_DB=area
+      - POSTGRES_USER=area
+      - POSTGRES_PASSWORD=area
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app-network
+
+volumes:
+  common-volume:
+  db-data:
+
+networks:
+  app-network:
+    driver: bridge

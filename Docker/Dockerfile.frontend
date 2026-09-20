@@ -1,0 +1,42 @@
+# Frontend Dockerfile
+FROM node:20-alpine AS build
+
+WORKDIR /app
+
+COPY Frontend/AREA/package*.json ./
+RUN npm ci
+
+COPY Frontend/AREA/ ./
+
+# Install with unsafe-perm (prevents permission issues when running package bin scripts as root)
+# and invoke the local tools with npx to avoid executing possibly non-executable bin wrappers
+# (which previously produced "sh: run-p: Permission denied").
+RUN npm ci --unsafe-perm \
+    && npx -y vue-tsc --build \
+    && npx -y vite build
+
+FROM nginx:alpine
+COPY --from=build /app/dist /usr/share/nginx/html
+
+RUN echo 'server { \
+    listen 80; \
+    include /etc/nginx/mime.types; \
+    default_type application/octet-stream; \
+    \
+    # Serve the SPA
+    location / { \
+        root /usr/share/nginx/html; \
+        index index.html; \
+        try_files $uri $uri/ /index.html; \
+    } \
+    \
+    # Serve the mobile client APK from the shared volume
+    location = /client.apk { \
+        default_type application/vnd.android.package-archive; \
+        add_header Content-Disposition "attachment; filename=client.apk"; \
+        root /; \
+        try_files /shared/client.apk =404; \
+    } \
+}' > /etc/nginx/conf.d/default.conf
+
+EXPOSE 80

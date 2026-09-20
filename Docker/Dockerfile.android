@@ -1,0 +1,27 @@
+FROM eclipse-temurin:17-jdk-jammy
+
+ENV ANDROID_SDK_ROOT="/opt/android-sdk"
+ENV PATH=$PATH:$ANDROID_SDK_ROOT/latest/cmdline-tools/bin:$ANDROID_SDK_ROOT/platform-tools
+
+RUN apt-get update
+RUN apt-get install unzip
+
+RUN mkdir -p ${ANDROID_SDK_ROOT} 
+RUN cd ${ANDROID_SDK_ROOT}/ \
+  && curl -o cmdline-tools.zip https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip \
+  && mkdir latest \
+  && unzip cmdline-tools.zip -d latest \
+  && rm cmdline-tools.zip
+ENV ANDROID_HOME="/opt/android-sdk/"
+
+RUN yes | sdkmanager --licenses --sdk_root=$ANDROID_SDK_ROOT \
+  || true && sdkmanager --sdk_root=$ANDROID_SDK_ROOT "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+
+RUN echo test
+WORKDIR /app
+COPY . .
+
+RUN ./gradlew
+RUN ./gradlew assembleDebug
+RUN mv app/build/outputs/apk/debug/app-debug.apk /
+#RUN rm -r /app

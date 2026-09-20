@@ -1,0 +1,11 @@
+from .users import router as users
+from .areas import router as areas
+from .hooks import router as hooks
+from .auth import router as auth
+from .github import router as github
+from .microsoft import router as microsoft
+from .teams import router as teams
+from .onedrive import router as onedrive
+from .outlook import router as outlook
+from .steam import router as steam
+from .tomorrow import router as tomorrow

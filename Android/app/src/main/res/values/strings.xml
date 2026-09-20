@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Epitech Area</string>
+    <string name="title_activity_web">WebviewActivity</string>
+    <string name="server_address">server address (format : 1.1.1.1:80)</string>
+</resources>
