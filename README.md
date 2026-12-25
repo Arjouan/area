@@ -6,6 +6,12 @@ Automation hub that links third-party services through custom **AREAs** (Action 
 
 ---
 
+| Build an automation | Browse the services |
+|---|---|
+| ![Automation builder: choosing the service that starts the workflow](docs/images/builder.webp) | ![Services page: GitHub, Microsoft Teams, OneDrive, Outlook, Steam and Tomorrow.io](docs/images/services.webp) |
+
+---
+
 ## Why AREA
 - Build event-driven automations spanning GitHub, Microsoft 365, Tomorrow.io, Steam, and more.
 - Manage users, OAuth credentials, hooks, and background schedulers from a single backend.
